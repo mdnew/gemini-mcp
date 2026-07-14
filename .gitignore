@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.DS_Store
+# Never commit API keys or generated test images
+.env
+*.png
+!examples/*.png
