@@ -17,7 +17,7 @@ that project's `.mcp.json`. Clone it on any machine, point projects at it, done.
 ## Install on a new machine
 
 ```sh
-git clone <this-repo-url> ~/code/matt/gemini-mcp
+git clone git@github.com:mdnew/gemini-mcp.git ~/code/matt/gemini-mcp
 export GEMINI_API_KEY="your-key"   # add to ~/.zshrc so it persists
 ```
 
