@@ -2,7 +2,7 @@
 
 A tiny, **zero-dependency** [MCP](https://modelcontextprotocol.io) server that gives
 Claude Code (or any MCP client) a `generate_image` tool backed by Google's Gemini
-image model (`gemini-2.5-flash-image`, aka "Nano Banana").
+image model (`gemini-3-pro-image`, aka "Nano Banana Pro").
 
 It's **portable** — it makes no assumptions about the repo it's used from. Each
 project supplies its own style reference images and output location via env vars in
@@ -61,13 +61,13 @@ Claude Code will prompt you to trust the project server the first time. Verify w
 | `IMAGE_OUTPUT_BASE`  | no       | Base dir for relative `output_path` / `reference_images`. Defaults to `cwd`.        |
 | `STYLE_REFS`         | no       | Comma-separated default style reference image paths (absolute or base-relative).    |
 | `STYLE_SUFFIX`       | no       | Extra text appended to every prompt (e.g. brand style instructions).                |
-| `GEMINI_IMAGE_MODEL` | no       | Override the model id (default `gemini-2.5-flash-image`).                            |
+| `GEMINI_IMAGE_MODEL` | no       | Override the model id (default `gemini-3-pro-image`).                                 |
 
 ## Tool: `generate_image`
 
 | field              | required | notes                                                            |
 | ------------------ | -------- | ---------------------------------------------------------------- |
-| `prompt`           | yes      | Full creative description. Square framing is appended automatically. |
+| `prompt`           | yes      | Full creative description. Framing for `aspect_ratio` is appended automatically. |
 | `output_path`      | yes      | Relative paths resolve against `IMAGE_OUTPUT_BASE`.              |
 | `reference_images` | no       | Defaults to `STYLE_REFS`.                                        |
 | `aspect_ratio`     | no       | Defaults to `1:1`.                                              |

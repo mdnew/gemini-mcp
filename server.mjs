@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Zero-dependency MCP server exposing a `generate_image` tool backed by Google's
-// Gemini image model (gemini-2.5-flash-image, aka "Nano Banana").
+// Gemini image model (gemini-3-pro-image, aka "Nano Banana Pro").
 //
 // Portable: makes NO assumptions about the repo it's used from. Style reference
 // images and the output base directory are supplied per-project via env vars in
@@ -15,7 +15,7 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, resolve, isAbsolute, extname } from "node:path";
 
-const MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-2.5-flash-image";
+const MODEL = process.env.GEMINI_IMAGE_MODEL || "gemini-3-pro-image";
 const API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 
 // Where relative output_path / reference_images resolve. A project's .mcp.json
@@ -28,11 +28,17 @@ const DEFAULT_STYLE_REFS = (process.env.STYLE_REFS || "")
   .map((s) => s.trim())
   .filter(Boolean);
 
-// Always enforce square/full-bleed. Projects can append brand text via STYLE_SUFFIX.
-const FRAMING_SUFFIX =
-  " Square 1:1 composition designed for a 1080x1080 canvas. Fill the entire canvas " +
-  "edge to edge — no letterboxing, no borders, no white padding bands." +
-  (process.env.STYLE_SUFFIX ? " " + process.env.STYLE_SUFFIX : "");
+// Always enforce full-bleed framing that matches the requested aspect ratio.
+// Projects can append brand text via STYLE_SUFFIX.
+function framingSuffix(aspectRatio) {
+  const [w, h] = aspectRatio.split(":").map(Number);
+  const shape = !(w > 0 && h > 0) || w === h ? "Square" : w > h ? "Landscape" : "Portrait";
+  return (
+    ` ${shape} ${aspectRatio} composition, framed for that canvas. Fill the entire canvas ` +
+    "edge to edge — no letterboxing, no borders, no white padding bands." +
+    (process.env.STYLE_SUFFIX ? " " + process.env.STYLE_SUFFIX : "")
+  );
+}
 
 function log(...args) {
   process.stderr.write(args.map(String).join(" ") + "\n");
@@ -64,7 +70,7 @@ async function callGemini(prompt, referenceImages, aspectRatio) {
     const buf = await readFile(abs);
     parts.push({ inline_data: { mime_type: mimeFromExt(abs), data: buf.toString("base64") } });
   }
-  parts.push({ text: prompt + FRAMING_SUFFIX });
+  parts.push({ text: prompt + framingSuffix(aspectRatio) });
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
   const baseBody = {
@@ -129,8 +135,8 @@ const TOOLS = [
     name: "generate_image",
     description:
       "Generate an image with Gemini and save it as a PNG. Conditions on style reference " +
-      "images (project default or explicitly passed) and enforces a square, full-bleed " +
-      "composition. Provide a full creative prompt; framing directives are appended automatically.",
+      "images (project default or explicitly passed) and enforces a full-bleed composition " +
+      "framed for the requested aspect ratio. Provide a full creative prompt; framing directives are appended automatically.",
     inputSchema: {
       type: "object",
       properties: {
